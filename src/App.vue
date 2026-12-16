@@ -150,7 +150,8 @@ import hubDashboard from './assets/atelie-hub-dashboard.jpg'
 const environment = window.location.hostname.match(/^(dev|hmg)\.atelietech\.(?:online|com\.br)$/i)?.[1]?.toLowerCase()
 
 const apiHost = (import.meta.env.VITE_API_HOST ?? '').trim().replace(/\/+$/, '')
-const contactUrl = `${apiHost}/api/v1/contact/whatsapp`
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '') || `${apiHost}/api/v1`
+const contactUrl = `${apiBaseUrl}/contact/whatsapp`
 const contactError = ref('')
 const contactPending = ref(false)
 
