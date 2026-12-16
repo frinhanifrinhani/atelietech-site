@@ -1,5 +1,6 @@
 <template>
-  <div class="site-shell">
+  <div class="site-shell" :class="{ 'has-environment-banner': environment }">
+    <div v-if="environment" class="environment-banner" :class="`environment-banner--${environment}`">{{ environment.toUpperCase() }}</div>
     <header class="topbar">
       <a class="brand" href="#inicio" aria-label="Ateliê Tech - início">
         <img src="/logo.svg" alt="" />
@@ -145,6 +146,8 @@
 <script setup>
 import { ref } from 'vue'
 import hubDashboard from './assets/atelie-hub-dashboard.jpg'
+
+const environment = window.location.hostname.match(/^(dev|hmg)\.atelietech\.(?:online|com\.br)$/i)?.[1]?.toLowerCase()
 
 const apiHost = (import.meta.env.VITE_API_HOST ?? '').trim().replace(/\/+$/, '')
 const contactUrl = `${apiHost}/api/v1/contact/whatsapp`
