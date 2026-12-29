@@ -119,8 +119,8 @@
             <input type="text" name="name" autocomplete="name" maxlength="120" required placeholder="Seu nome" />
           </label>
           <label>
-            Empresa (opcional)
-            <input type="text" name="company" autocomplete="organization" maxlength="120" placeholder="Nome da empresa" />
+            Empresa
+            <input type="text" name="company" autocomplete="organization" maxlength="120" required placeholder="Nome da empresa" />
           </label>
           <label>
             O que você gostaria de melhorar?
@@ -160,12 +160,18 @@ async function openWhatsApp(event) {
 
   const fields = new FormData(event.currentTarget)
   const contact = Object.fromEntries(fields)
-  if (!contact.name.trim() || !contact.problem.trim()) {
-    contactError.value = 'Preencha seu nome e descreva o problema.'
+  if (!contact.name.trim() || !contact.company.trim() || !contact.problem.trim()) {
+    contactError.value = 'Preencha seu nome, sua empresa e descreva o que gostaria de melhorar.'
     return
   }
 
   contactError.value = ''
+  const whatsappTab = window.open('', '_blank')
+  if (!whatsappTab) {
+    contactError.value = 'Não foi possível abrir uma nova aba. Permita pop-ups e tente novamente.'
+    return
+  }
+  whatsappTab.opener = null
   contactPending.value = true
   try {
     const response = await fetch(contactUrl, {
@@ -175,6 +181,7 @@ async function openWhatsApp(event) {
     })
 
     if (response.status === 429) {
+      whatsappTab.close()
       contactError.value = 'Muitas tentativas. Aguarde um minuto e tente novamente.'
       return
     }
@@ -182,8 +189,9 @@ async function openWhatsApp(event) {
     if (!response.ok) throw new Error('Falha ao preparar contato')
 
     const { url } = await response.json()
-    window.location.assign(url)
+    whatsappTab.location.replace(url)
   } catch {
+    whatsappTab.close()
     contactError.value = 'Não foi possível abrir o WhatsApp. Tente novamente em instantes.'
   } finally {
     contactPending.value = false
